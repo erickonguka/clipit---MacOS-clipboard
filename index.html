@@ -55,6 +55,17 @@
         <span>Stored on this Mac</span>
         <span class="footer-limit">Private by default</span>
       </footer>
+      <dialog class="update-dialog" id="update-dialog" aria-labelledby="update-heading">
+        <div class="update-icon" aria-hidden="true">↻</div>
+        <h2 id="update-heading">A Clipit update is ready</h2>
+        <p class="update-version" id="update-version"></p>
+        <p class="update-notes" id="update-notes"></p>
+        <div class="update-actions">
+          <button class="update-later" id="update-later" type="button">Later</button>
+          <button class="update-install" id="update-install" type="button">Install update</button>
+        </div>
+        <p class="update-progress" id="update-progress" role="status"></p>
+      </dialog>
       <div class="toast" id="toast" role="status"></div>
     </div>
     <script type="module" src="/src/main.js"></script>

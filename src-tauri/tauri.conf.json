@@ -32,12 +32,25 @@
   },
   "bundle": {
     "active": true,
-    "targets": ["app", "dmg"],
+    "createUpdaterArtifacts": true,
+    "targets": [
+      "app",
+      "dmg"
+    ],
     "category": "Productivity",
     "shortDescription": "Your clipboard, but better",
     "macOS": {
       "infoPlist": "Info.plist",
       "minimumSystemVersion": "12.0"
+    }
+  },
+  "plugins": {
+    "updater": {
+      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaW5nIHB1YmxpYyBrZXk6IDQ5OEI5MDlDQzg3OTFEMEUKUldRT0hYbkluSkNMU2RiTlAzYmxLTkhDREE0YnV1d2pUVDhON0pKVVh4Ri9xVDQxU0tmU3luVTUK",
+      "endpoints": [
+        "https://github.com/erickonguka/clipit---MacOS-clipboard/releases/latest/download/latest.json"
+      ],
+      "requireSignedVersion": true
     }
   }
 }

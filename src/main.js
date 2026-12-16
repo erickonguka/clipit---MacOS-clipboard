@@ -1,5 +1,7 @@
 import { invoke, isTauri } from "@tauri-apps/api/core";
 import { listen } from "@tauri-apps/api/event";
+import { relaunch } from "@tauri-apps/plugin-process";
+import { check } from "@tauri-apps/plugin-updater";
 import { getCurrentWindow } from "@tauri-apps/api/window";
 import "./style.css";
 
@@ -16,6 +18,13 @@ const search = document.querySelector("#search");
 const toast = document.querySelector("#toast");
 const themeButton = document.querySelector("#theme-button");
 const appWindow = isTauri() && globalThis.__TAURI_INTERNALS__ ? getCurrentWindow() : null;
+const updateDialog = document.querySelector("#update-dialog");
+const updateVersion = document.querySelector("#update-version");
+const updateNotes = document.querySelector("#update-notes");
+const updateProgress = document.querySelector("#update-progress");
+const updateInstallButton = document.querySelector("#update-install");
+let availableUpdate = null;
+let dismissedUpdateVersion = null;
 let toastTimeout;
 
 function escapeHtml(value) {
@@ -191,6 +200,55 @@ document.querySelector("#clear-button").addEventListener("click", async () => {
   }
 });
 
+document.querySelector("#update-later").addEventListener("click", () => {
+  dismissedUpdateVersion = availableUpdate?.version || null;
+  availableUpdate = null;
+  updateDialog.close();
+});
+
+updateInstallButton.addEventListener("click", async () => {
+  if (!availableUpdate) return;
+  updateInstallButton.disabled = true;
+  updateProgress.textContent = "Preparing the update…";
+  let downloaded = 0;
+  let contentLength = 0;
+  try {
+    await availableUpdate.downloadAndInstall((event) => {
+      if (event.event === "Started") {
+        contentLength = event.data.contentLength || 0;
+        updateProgress.textContent = "Downloading the update…";
+      } else if (event.event === "Progress") {
+        downloaded += event.data.chunkLength;
+        updateProgress.textContent = contentLength
+          ? `Downloading the update… ${Math.round((downloaded / contentLength) * 100)}%`
+          : "Downloading the update…";
+      } else if (event.event === "Finished") {
+        updateProgress.textContent = "Restarting Clipit…";
+      }
+    });
+    await relaunch();
+  } catch (error) {
+    updateInstallButton.disabled = false;
+    updateProgress.textContent = `Update failed: ${error}`;
+  }
+});
+
+async function checkForUpdates() {
+  if (!appWindow || availableUpdate) return;
+  try {
+    const update = await check();
+    if (!update || update.version === dismissedUpdateVersion) return;
+    availableUpdate = update;
+    updateVersion.textContent = `Version ${update.version} is available.`;
+    updateNotes.textContent = update.body || "Install now or come back to it later.";
+    updateProgress.textContent = "";
+    updateInstallButton.disabled = false;
+    updateDialog.showModal();
+  } catch (error) {
+    console.warn("Clipit could not check for updates:", error);
+  }
+}
+
 async function start() {
   updateTheme();
   if (appWindow) {
@@ -201,6 +259,10 @@ async function start() {
     await listen("history-changed", () => refresh(true));
   }
   await refresh();
+  if (appWindow) {
+    await checkForUpdates();
+    window.setInterval(checkForUpdates, 6 * 60 * 60 * 1000);
+  }
 }
 
 start().catch((error) => notify(`Clipboard history couldn't load: ${error}`));

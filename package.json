@@ -7,10 +7,13 @@
     "dev": "tauri dev",
     "build": "tauri build",
     "frontend:dev": "vite --host 127.0.0.1",
-    "frontend:build": "vite build"
+    "frontend:build": "vite build",
+    "version:set": "node scripts/set-version.mjs"
   },
   "dependencies": {
-    "@tauri-apps/api": "^2.8.0"
+    "@tauri-apps/api": "^2.8.0",
+    "@tauri-apps/plugin-process": "^2.4.0",
+    "@tauri-apps/plugin-updater": "^2.14.1"
   },
   "devDependencies": {
     "@tauri-apps/cli": "^2.8.0",
