@@ -49,6 +49,10 @@ or share that private file. To publish from GitHub Actions, add its contents as
 the repository Actions secret `TAURI_SIGNING_PRIVATE_KEY`. The workflow also
 uses GitHub's automatically provided `GITHUB_TOKEN`.
 
+Updater signatures verify downloaded releases, but do not replace Apple Developer
+ID signing or notarization. Until those are configured, macOS may show a
+Gatekeeper warning when someone first installs a release.
+
 To prepare a release, update all project version files together, commit and push
 the changes, then push the matching version tag:
 
